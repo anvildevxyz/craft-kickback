@@ -28,6 +28,16 @@ final class GqlSchemaHelper
     }
 
     /**
+     * True when the active schema has the `kickback.<type>:read` scope.
+     *
+     * @param string $type One of the types in KickbackQuery::QUERY_SCOPES, such as `commissions`.
+     */
+    public static function canRead(string $type): bool
+    {
+        return \craft\helpers\Gql::canSchema("kickback.{$type}", 'read');
+    }
+
+    /**
      * Wrap a field definition so it resolves to null for public-schema
      * callers. The field stays visible in introspection; existing clients
      * just get no data.

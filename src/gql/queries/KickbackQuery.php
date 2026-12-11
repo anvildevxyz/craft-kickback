@@ -28,11 +28,64 @@ use anvildev\craftkickback\gql\interfaces\elements\ProgramInterface;
 use anvildev\craftkickback\gql\interfaces\elements\ReferralInterface;
 use craft\elements\db\ElementQuery;
 use craft\gql\base\Query;
+use GraphQL\Error\UserError;
 use GraphQL\Type\Definition\Type;
 
 class KickbackQuery extends Query
 {
+    /**
+     * The schema scope that each query needs, as `kickback.<type>:read`.
+     * KickBack::registerGqlSchemaComponents() registers the same types.
+     */
+    public const QUERY_SCOPES = [
+        'kickbackAffiliates' => 'affiliates',
+        'kickbackAffiliate' => 'affiliates',
+        'kickbackPrograms' => 'programs',
+        'kickbackProgram' => 'programs',
+        'kickbackReferrals' => 'referrals',
+        'kickbackReferral' => 'referrals',
+        'kickbackCommissions' => 'commissions',
+        'kickbackCommission' => 'commissions',
+        'kickbackPayouts' => 'payouts',
+        'kickbackPayout' => 'payouts',
+        'kickbackAffiliateGroups' => 'affiliateGroups',
+        'kickbackAffiliateGroup' => 'affiliateGroups',
+        'kickbackCommissionRules' => 'commissionRules',
+        'kickbackCommissionRule' => 'commissionRules',
+    ];
+
+    /**
+     * The Kickback queries that the active schema may run.
+     *
+     * A query is registered only when the schema has its scope, so other
+     * schemas get "Cannot query field" (#17). Every resolver checks the scope
+     * again when it runs.
+     */
     public static function getQueries(bool $checkToken = true): array
+    {
+        $queries = [];
+        foreach (self::definitions() as $name => $definition) {
+            $type = self::QUERY_SCOPES[$name];
+            if ($checkToken && !GqlSchemaHelper::canRead($type)) {
+                continue;
+            }
+            $resolve = $definition['resolve'];
+            $definition['resolve'] = static function(...$args) use ($resolve, $type, $name) {
+                if (!GqlSchemaHelper::canRead($type)) {
+                    throw new UserError("This schema cannot query {$name}.");
+                }
+                return $resolve(...$args);
+            };
+            $queries[$name] = $definition;
+        }
+
+        return $queries;
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private static function definitions(): array
     {
         return [
             'kickbackAffiliates' => [
@@ -52,8 +105,15 @@ class KickbackQuery extends Query
             'kickbackAffiliate' => [
                 'type' => AffiliateInterface::getType(),
                 'args' => AffiliateArguments::getArguments(),
-                'resolve' => fn($source, array $arguments) =>
-                    self::applyArgs(AffiliateElement::find(), $arguments)->one(),
+                'resolve' => function($source, array $arguments) {
+                    /** @var \anvildev\craftkickback\elements\db\AffiliateQuery $query */
+                    $query = self::applyArgs(AffiliateElement::find(), $arguments);
+                    // Same rule as kickbackAffiliates: the public schema never sees inactive affiliates.
+                    if (GqlSchemaHelper::isPublicSchema()) {
+                        $query->affiliateStatus(AffiliateElement::STATUS_ACTIVE);
+                    }
+                    return $query->one();
+                },
                 'description' => 'Returns a single Kickback affiliate element.',
             ],
             'kickbackPrograms' => [

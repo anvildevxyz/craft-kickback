@@ -590,7 +590,9 @@ class KickBack extends Plugin
 
     /**
      * Register per-schema scope handles so admins can grant access in
-     * CP -> GraphQL -> Schemas. Resolver-level isPublicSchema() guard for defence in depth.
+     * CP -> GraphQL -> Schemas. KickbackQuery registers a query only for a
+     * schema with its scope; the public schema still gets no commissions,
+     * payouts or referrals.
      */
     private function registerGqlSchemaComponents(): void
     {

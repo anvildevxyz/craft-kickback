@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 - 2026-12-11
+
+### Security
+- **GraphQL queries now check their schema scope.** Kickback registered its “Query affiliates”, “Query commissions” and other `kickback.<type>:read` scopes, but no code checked them. Every token schema could read all affiliates, commissions, payouts, referrals (including customer emails), programs, groups and rules, even a schema with no Kickback scope. A schema now gets a Kickback query only when it has that query’s scope, and each resolver checks the scope again. All versions up to 1.2.0 are affected ([#17](https://github.com/anvildevxyz/craft-kickback/issues/17)).
+- **The public schema no longer sees inactive affiliates through `kickbackAffiliate`.** `kickbackAffiliates` showed only active affiliates to the public schema, but `kickbackAffiliate(id:)` returned pending, rejected and suspended ones too.
+- After the update, run `php craft invalidate-tags/graphql`, because Craft can still serve GraphQL results that it cached before the update. Then check which schemas have Kickback scopes: before this fix the scopes had no effect, so a schema can have one without a reason.
+
 ## 1.2.0 - 2026-11-08
 
 ### Added

@@ -6,8 +6,8 @@ namespace anvildev\craftkickback\validators;
 
 use Closure;
 use CraftCms\Cms\Element\Validation\ElementRules;
-use CraftCms\Yii2Adapter\Validation\LegacyYiiRules;
 use ReflectionClass;
+use yii\validators\Validator;
 
 /**
  * Craft 6-only. Runs an element's Yii `beforeValidate()` and `defineRules()`
@@ -16,7 +16,9 @@ use ReflectionClass;
  * Craft 6 never calls `beforeValidate()`, so title copies that used to live
  * there never happen and the native title rule fails the save. The adapter's
  * own LegacyElementRules also drops `required` (the merged closure is not an
- * implicit rule) and does not copy Yii errors back onto the element.
+ * implicit rule) and never reports a Yii error: it copies errors only when
+ * `method_exists($element, 'getErrors')`, and on Craft 6 that method is an
+ * adapter mixin, so `method_exists()` is false. The rules run here instead.
  *
  * @author anvildev <dev@anvil.xyz>
  * @since 1.2.0
@@ -49,21 +51,56 @@ class LegacyElementRules extends ElementRules
         $yiiRules = $method->invoke($this->subject);
         $yiiRules = self::applyWhenConditions($yiiRules, $this->subject);
 
-        $rules = LegacyYiiRules::mergeWildcardRules(
-            rules: $rules,
-            target: $this->subject,
-            yiiRules: $yiiRules,
-            copyErrors: true,
-        );
-
         $target = $this->subject;
-        $innerClosure = $rules['*'][0];
-        $rules['*'][0] = new LegacyYiiRule(function(string $attribute, mixed $value, Closure $fail) use ($innerClosure, $target): void {
-            $innerClosure($attribute, $value, $fail);
-            $target->clearErrors($attribute);
-        });
+        $rules['*'] = [
+            new LegacyYiiRule(function(string $attribute, mixed $value, Closure $fail) use ($target, $yiiRules): void {
+                self::runYiiRules($target, $yiiRules, $attribute, $fail);
+            }),
+            ...(array)($rules['*'] ?? []),
+        ];
 
         return $rules;
+    }
+
+    /**
+     * Runs the Yii rules for one attribute and reports their errors to Laravel.
+     *
+     * Errors go through the element's own `getErrors()`/`clearErrors()`, which
+     * work on Craft 6 through the adapter mixins.
+     *
+     * @param array<int, mixed> $yiiRules
+     */
+    private static function runYiiRules(object $target, array $yiiRules, string $attribute, Closure $fail): void
+    {
+        $knownErrors = count($target->getErrors($attribute));
+
+        foreach ($yiiRules as $rule) {
+            if (!is_array($rule) || !isset($rule[0], $rule[1]) || !in_array($attribute, (array)$rule[0], true)) {
+                continue;
+            }
+
+            $type = $rule[1];
+            $options = array_slice($rule, 2);
+            unset($options['when']);
+
+            if (is_string($type) && method_exists($target, $type)) {
+                $method = $type;
+                $type = fn(string $attr, mixed $params, Validator $validator, mixed $current) => $target->$method($attr, $params, $validator, $current);
+            }
+
+            $validator = Validator::createValidator($type, $target, (array)$rule[0], $options);
+            if ($validator->skipOnEmpty && $validator->isEmpty($target->$attribute ?? null)) {
+                continue;
+            }
+
+            $validator->validateAttribute($target, $attribute);
+        }
+
+        $errors = $target->getErrors($attribute);
+        foreach (array_slice($errors, $knownErrors) as $error) {
+            $fail((string)$error);
+        }
+        $target->clearErrors($attribute);
     }
 
     /**

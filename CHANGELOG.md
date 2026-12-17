@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.0-beta.1 - 2026-12-17
+
+The first release for Craft CMS 6. It requires Craft 6 and does not install on Craft 5: stay on 1.2.x for Craft 5. Craft 6 is itself in beta, so this release is a beta too. No schema change.
+
+### Changed
+- Requires Craft CMS 6.0.0-beta.1 or later, `craftcms/yii2-adapter`, and PHP 8.5.
+
+### Fixed
+- Referral links attribute orders on Craft 6. Kickback set its referral cookie but could not read it back, so no order was attributed and first-click attribution did not hold.
+- Affiliates, programs, groups, rules, referrals, commissions and payouts are validated on Craft 6. Craft 6 dropped every validation error, so a program saved with a negative commission rate or a duplicate handle.
+- Fraud Detection opens on the flagged referrals, not on all referrals.
+- Element indexes, statuses and queries work on Craft 6.
+- Control panel screens no longer fail on Craft 6 when a value is empty.
+- Payout reconciliation runs on Craft 6.
+- Console commands, MCP tools and CSRF checks work on Craft 6.
+
 ## 1.2.1 - 2026-12-11
 
 ### Security

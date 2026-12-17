@@ -24,9 +24,9 @@ class WebhooksControllerTest extends TestCase
         $body = $this->actionHandleBody();
 
         $this->assertStringContainsString(
-            'NotFoundHttpException',
+            'Http::abortNotFound(',
             $body,
-            'actionHandle must throw NotFoundHttpException when the gateway handle is not found',
+            'actionHandle must abort with a 404 when the gateway handle is not found',
         );
 
         // The exception message must interpolate the $handle variable so operators
@@ -56,9 +56,9 @@ class WebhooksControllerTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            'BadRequestHttpException',
+            'Http::abort(400',
             $body,
-            'actionHandle must throw BadRequestHttpException when the gateway cannot handle webhooks',
+            'actionHandle must abort with a 400 when the gateway cannot handle webhooks',
         );
     }
 
@@ -96,9 +96,9 @@ class WebhooksControllerTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            'BadRequestHttpException',
+            'Http::abort(400',
             $body,
-            'actionHandle must throw BadRequestHttpException when the webhook signature is invalid',
+            'actionHandle must abort with a 400 when the webhook signature is invalid',
         );
 
         // Log-injection fix: newlines in the error message must be sanitised

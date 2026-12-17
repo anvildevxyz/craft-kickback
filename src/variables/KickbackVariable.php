@@ -107,9 +107,7 @@ class KickbackVariable
 
     public function isReferred(): bool
     {
-        $cookieName = KickBack::getInstance()->getSettings()->cookieName;
-
-        return Craft::$app->getRequest()->getCookies()->has($cookieName);
+        return KickBack::getInstance()->tracking->getReferralCookieValue() !== null;
     }
 
     public function currency(): string

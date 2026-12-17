@@ -25,8 +25,9 @@
     "issues": "https://github.com/anvildevxyz/craft-kickback/issues"
   },
   "require": {
-    "php": ">=8.2",
-    "craftcms/cms": "^5.8.0",
+    "php": "^8.5",
+    "craftcms/cms": "^6.0.0-beta.1",
+    "craftcms/yii2-adapter": "^6.0.0-beta.1",
     "paypal/paypal-server-sdk": "^2.2",
     "stripe/stripe-php": "^13.0 || ^14.0 || ^15.0 || ^16.0 || ^17.0 || ^18.0 || ^19.0 || ^20.0 || ^21.0 || ^22.0"
   },
@@ -63,11 +64,13 @@
   "config": {
     "sort-packages": true,
     "platform": {
-      "php": "8.2"
+      "php": "8.5"
     },
     "allow-plugins": {
       "yiisoft/yii2-composer": true,
       "craftcms/plugin-installer": true
     }
-  }
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
 }

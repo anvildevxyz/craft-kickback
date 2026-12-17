@@ -12,22 +12,31 @@ use anvildev\craftkickback\models\Commission;
 use anvildev\craftkickback\records\ProgramRecord;
 use anvildev\craftkickback\records\ProgramSiteRecord;
 use anvildev\craftkickback\traits\HasPropagation;
+use anvildev\craftkickback\traits\SafeYiiElementHooks;
+use anvildev\craftkickback\validators\LegacyElementRules;
 use Craft;
 use craft\base\Element;
 use craft\elements\User;
 use craft\helpers\Cp;
 use craft\helpers\UrlHelper;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
 /**
  * @property \craft\enums\PropagationMethod $propagationMethod
  */
+#[Ruleset(LegacyElementRules::class)]
 class ProgramElement extends Element
 {
     use HasPropagation;
+    use SafeYiiElementHooks;
 
     public const STATUS_ACTIVE = ProgramStatus::Active->value;
     public const STATUS_INACTIVE = ProgramStatus::Inactive->value;
-    public const STATUS_ARCHIVED = ProgramStatus::Archived->value;
+    // Not redeclared: identical to, and inherited from, Element::STATUS_ARCHIVED
+    // ('archived'). Craft 6 typed this constant (`public const string
+    // STATUS_ARCHIVED`), and a child redeclaring it without a matching type is a
+    // fatal at class-load time — PHP 8.3+'s typed-constant syntax this plugin's
+    // own PHP >=8.2 floor can't use.
 
     public const STATUSES = [
         self::STATUS_ACTIVE,
@@ -117,7 +126,7 @@ class ProgramElement extends Element
     public function beforeValidate(): bool
     {
         $this->title = $this->name;
-        return parent::beforeValidate();
+        return $this->safeParentBeforeValidate();
     }
 
     protected function cpEditUrl(): ?string
@@ -353,7 +362,7 @@ class ProgramElement extends Element
 
     public function defineRules(): array
     {
-        $rules = parent::defineRules();
+        $rules = $this->safeParentDefineRules();
 
         $rules[] = [['name', 'handle'], 'required'];
         $rules[] = [['name'], 'string', 'max' => 255];

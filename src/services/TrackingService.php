@@ -88,6 +88,38 @@ class TrackingService extends Component
     }
 
     /**
+     * The referral cookie's stored (still signed) value, or null when the
+     * request has none.
+     *
+     * On Craft 6 the adapter sends a Yii cookie's value as is, but reads a
+     * cookie back only when its value is a serialized `[name, value]` pair, so
+     * `getCookies()` never returns it. Laravel's request holds the value,
+     * already decrypted by its cookie middleware.
+     */
+    public function getReferralCookieValue(): ?string
+    {
+        $request = Craft::$app->getRequest();
+        if (!$request instanceof \craft\web\Request) {
+            return null;
+        }
+
+        $cookieName = KickBack::getInstance()->getSettings()->cookieName;
+        $value = $request->getCookies()->getValue($cookieName);
+        if (is_string($value)) {
+            return $value;
+        }
+
+        if (class_exists(\Illuminate\Support\Facades\Request::class)) {
+            $value = \Illuminate\Support\Facades\Request::cookie($cookieName);
+            if (is_string($value) && $value !== '') {
+                return $value;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Read and HMAC-validate the referral cookie. Returns null on missing,
      * tampered, or malformed data (legacy unsigned cookies count as absent).
      *
@@ -103,8 +135,7 @@ class TrackingService extends Component
             return null;
         }
 
-        $cookieName = KickBack::getInstance()->getSettings()->cookieName;
-        $value = $request->getCookies()->getValue($cookieName);
+        $value = $this->getReferralCookieValue();
         if ($value === null) {
             return null;
         }

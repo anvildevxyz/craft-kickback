@@ -20,7 +20,7 @@ use yii\validators\Validator;
  * `method_exists($element, 'getErrors')`, and on Craft 6 that method is an
  * adapter mixin, so `method_exists()` is false. The rules run here instead.
  *
- * @author anvildev <dev@anvil.xyz>
+ * @author anvildev <hello@anvildev.xyz>
  * @since 1.2.0
  */
 class LegacyElementRules extends ElementRules

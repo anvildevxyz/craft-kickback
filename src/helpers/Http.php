@@ -11,7 +11,7 @@ namespace anvildev\craftkickback\helpers;
  * HTTP exceptions, so a Yii 404 becomes a Laravel 500. Craft 5 still expects
  * the Yii exception.
  *
- * @author anvildev <dev@anvil.xyz>
+ * @author anvildev <hello@anvildev.xyz>
  * @since 1.2.0
  */
 class Http

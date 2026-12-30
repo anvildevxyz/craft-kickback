@@ -76,7 +76,7 @@ use yii\base\Event;
  * @property-read ReportingService $reporting
  * @property-read ApprovalService $approvals
  *
- * @author anvildev <dev@anvil.xyz>
+ * @author anvildev <hello@anvildev.xyz>
  * @copyright anvildev
  * @license MIT
  */

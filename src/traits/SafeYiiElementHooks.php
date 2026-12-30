@@ -8,7 +8,7 @@ namespace anvildev\craftkickback\traits;
  * Craft 6's element base has no Yii `defineRules()` or `beforeValidate()`.
  * Calling either one unconditionally is a fatal. Craft 5 still has both.
  *
- * @author anvildev <dev@anvil.xyz>
+ * @author anvildev <hello@anvildev.xyz>
  * @since 1.2.0
  */
 trait SafeYiiElementHooks

@@ -20,7 +20,7 @@
     }
   ],
   "support": {
-    "email": "dev@anvil.xyz",
+    "email": "hello@anvildev.xyz",
     "docs": "https://github.com/anvildevxyz/craft-kickback/blob/main/README.md",
     "issues": "https://github.com/anvildevxyz/craft-kickback/issues"
   },
@@ -51,7 +51,7 @@
     "name": "Kickback",
     "developer": "Anvildev",
     "developerUrl": "https://anvildev.xyz",
-    "developerEmail": "dev@anvil.xyz",
+    "developerEmail": "hello@anvildev.xyz",
     "documentationUrl": "https://github.com/anvildevxyz/craft-kickback/blob/main/README.md",
     "class": "anvildev\\craftkickback\\KickBack"
   },

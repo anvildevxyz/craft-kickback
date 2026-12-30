@@ -15,7 +15,7 @@ use craft\db\ActiveRecord;
  * then tries a bare method call that ActiveRecord::__call() turns into a
  * 500. Plain arrays never take that path.
  *
- * @author anvildev <dev@anvil.xyz>
+ * @author anvildev <hello@anvildev.xyz>
  * @since 1.3.0
  */
 class TemplateArrayHelper

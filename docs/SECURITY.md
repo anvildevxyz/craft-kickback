@@ -166,6 +166,6 @@ preventing attackers from injecting fake log lines via crafted error messages.
 
 ## Reporting Vulnerabilities
 
-If you discover a security issue, please email dev@anvil.xyz with a
+If you discover a security issue, please email hello@anvildev.xyz with a
 description and reproduction steps. We aim to respond within 48 hours and
 will coordinate disclosure.

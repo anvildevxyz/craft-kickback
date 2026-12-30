@@ -15,7 +15,7 @@ use Illuminate\Contracts\Validation\ImplicitRule;
  * entirely for empty values. A bridged Yii `required` rule never gets the
  * chance to fail. ImplicitRule is the contract Laravel still checks.
  *
- * @author anvildev <dev@anvil.xyz>
+ * @author anvildev <hello@anvildev.xyz>
  * @since 1.2.0
  */
 class LegacyYiiRule implements ImplicitRule
